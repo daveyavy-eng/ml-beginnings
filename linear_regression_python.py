@@ -58,7 +58,7 @@ while (abs(avg_gradient_w) > 0.0001 or abs(avg_gradient_b) > 0.0001) and iterati
         gradient_w += grad_w 
         gradient_b += grad_b
 
-    mean_true = sum(true_values) / len(true_values) # temporary variable to store the mean of true values for baseline MSE calculation
+    mean_true = sum(true_values) / len(true_values) # temporary variable to store the mean of training variables for baseline MSE calculation
 
     avg_gradient_w = gradient_w / NR_OF_SAMPLES
     avg_gradient_b = gradient_b / NR_OF_SAMPLES
@@ -97,12 +97,14 @@ for i in range(NR_OF_SAMPLES):
     true_values.append(true)
 
     print(f"Sample {i + 1}: True Value: {true}, Prediction: {pred}")
-    mean_squared_error = MSE(true_values, predictions)
+
+mean_squared_error = MSE(true_values, predictions)
 print(f"MSE Test: {mean_squared_error}")
 
 baseline_predictions = []
 
 for i in range(len(true_values)):
+
     baseline_predictions.append(mean_true)
 baseline_squared_error = MSE(true_values, baseline_predictions)
 print(f"Baseline MSE (using mean of true values): {baseline_squared_error}")
