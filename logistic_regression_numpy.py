@@ -33,13 +33,30 @@ def gradient_descent(x1, x2, y_labels, pred_probability):
 
     return grad_w1, grad_w2, grad_b
 
+def calculate_accuracy(true_y, predicted_y): 
+
+    nr_of_preds = len(true_y)
+    correct = np.sum(true_y == predicted_y)
+    accuracy = correct / nr_of_preds
+
+    return accuracy
+
 
 weight1 = 0
 weight2 = 0
 bias = 0
 
-x1 = np.array([1, 2, 3, 5, 3, 4, 2, 1, 5, 4])
-x2 = np.array([3, 2, 4, 5, 1, 4, 3, 2, 1, 5])
+np.random.seed(51)
+
+x1 = np.random.randint(1, 11, size= 110)
+x2 = np.random.randint(1, 11, size= 110)
+mask = ~((x1 == 1) & (x2 == 5) | (x1 == 5) & (x2 == 2))
+
+x1 = x1[mask]
+x2 = x2[mask]
+
+x1 = x1[:100]
+x2 = x2[:100]
 
 true_y = (x1 + x2 > 6).astype(int)
 
@@ -50,15 +67,28 @@ while iterations < MAX_ITERATIONS:
 
     predicted_values = predict_function(x1, x2, weight1, weight2, bias)
 
+    BCE = binary_cross_entropy(x1, true_y, predicted_values)
+
     grad_w1, grad_w2, grad_b = gradient_descent(x1, x2, true_y, predicted_values)
 
     weight1 = weight1 - grad_w1 * LEARNING_RATE
     weight2 = weight2 - grad_w2 * LEARNING_RATE
     bias = bias - grad_b * LEARNING_RATE
 
-    BCE = binary_cross_entropy(x1, true_y, predicted_values)
-    
     if iterations % 1000 == 0:
         print(f"weight 1: {weight1}, weight 2: {weight2}, bias: {bias}, BCE: {BCE}")
 
 predicted_y = (predicted_values > 0.5).astype(int)
+accuracy = calculate_accuracy(true_y, predicted_y)
+print(f"Accuracy: {accuracy:.2%}")
+
+test_x1 = np.array([1, 5])
+test_x2 = np.array([5, 2])
+
+testing = predict_function(test_x1, test_x2, weight1, weight2, bias)
+
+true_test_y = (test_x1 + test_x2 > 6).astype(int)
+predict_test_y = (testing > 0.5).astype(int)
+
+accuracy = calculate_accuracy(true_test_y, predict_test_y)
+print(f"Accuracy: {accuracy:.2%}")
