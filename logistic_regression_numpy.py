@@ -73,31 +73,48 @@ while iterations < MAX_ITERATIONS:
 
     iterations += 1
 
-    predicted_values = predict_function(train_x1, train_x2, weight1, weight2, bias)
+    training_predicted_values = predict_function(train_x1, train_x2, weight1, weight2, bias)
+    validation_predicted_values = predict_function(validate_x1, validate_x2, weight1, weight2, bias)
 
-    BCE = binary_cross_entropy(train_x1, train_true_y, predicted_values)
-
-    grad_w1, grad_w2, grad_b = gradient_descent(train_x1, train_x2, train_true_y, predicted_values)
+    grad_w1, grad_w2, grad_b = gradient_descent(train_x1, train_x2, train_true_y, training_predicted_values)
 
     weight1 = weight1 - grad_w1 * LEARNING_RATE
     weight2 = weight2 - grad_w2 * LEARNING_RATE
     bias = bias - grad_b * LEARNING_RATE
 
-    if iterations % 1000 == 0:
-        print(f"weight 1: {weight1}, weight 2: {weight2}, bias: {bias}, BCE: {BCE}")
+    if iterations % 1000 == 0:    
 
-predicted_y = (predicted_values > 0.5).astype(int)
-accuracy = calculate_accuracy(train_true_y, predicted_y)
-print(f"Accuracy: {accuracy:.2%}")
+        training_BCE = binary_cross_entropy(train_x1, train_true_y, training_predicted_values)
+        validation_BCE = binary_cross_entropy(validate_x1, validate_true_y, validation_predicted_values)
+        
+        print(f"Weight 1: {weight1}, Weight 2: {weight2}, Bias: {bias}, BCE(Training Data): {training_BCE}, BCE(Validation Data): {validation_BCE}\n")
 
-test_x1 = x1[80:100]
-test_x2 = x2[80:100]
-test_true_y = true_y[80:100]
+# Training Accuracy
+training_predicted_values = predict_function(train_x1, train_x2, weight1, weight2, bias) # For greater accuracy
+training_BCE = binary_cross_entropy(train_x1, train_true_y, training_predicted_values)
+training_predicted_y = (training_predicted_values > 0.5).astype(int)
 
-testing = predict_function(test_x1, test_x2, weight1, weight2, bias)
+accuracy = calculate_accuracy(train_true_y, training_predicted_y)
+print(f"BCE(Training Data): {training_BCE}")
+print(f"Accuracy(Training): {accuracy:.2%}")
 
-true_test_y = (test_x1 + test_x2 > 6).astype(int)
-predict_test_y = (testing > 0.5).astype(int)
+# Validation Accuracy
+validation_predicted_values = predict_function(validate_x1, validate_x2, weight1, weight2, bias) # For greater accuracy
+validation_BCE = binary_cross_entropy(validate_x1, validate_true_y, validation_predicted_values)
+validation_predicted_y = (validation_predicted_values > 0.5).astype(int)
 
-accuracy = calculate_accuracy(true_test_y, predict_test_y)
-print(f"Accuracy: {accuracy:.2%}")
+accuracy = calculate_accuracy(validate_true_y, validation_predicted_y)
+print(f"BCE(Validation Data): {validation_BCE}")
+print(f"Accuracy(Validation): {accuracy:.2%}")
+
+# # Test Accuracy
+# test_x1 = x1[80:100]
+# test_x2 = x2[80:100]
+
+# testing = predict_function(test_x1, test_x2, weight1, weight2, bias)
+
+# true_test_y = (test_x1 + test_x2 > 6).astype(int)
+# predict_test_y = (testing > 0.5).astype(int)
+
+# accuracy = calculate_accuracy(true_test_y, predict_test_y)
+# print(f"Accuracy(Test): {accuracy:.2%}")
