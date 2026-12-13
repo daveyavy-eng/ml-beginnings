@@ -3,6 +3,7 @@ import numpy as np
 LEARNING_RATE = 0.1
 MAX_ITERATIONS = 10000
 
+VALIDATION_DATA_SIZE = 20
 
 def predict_function(x_1, x_2, weight1, weight2, bias):
 
@@ -42,6 +43,14 @@ def calculate_accuracy(true_y, predicted_y):
     accuracy = correct / nr_of_preds
 
     return accuracy
+
+def confusion_matrix(true_y, pred_y):
+    TP = np.sum((true_y == 1) & (pred_y == 1))
+    TN = np.sum((true_y == 0) & (pred_y == 0))
+    FP = np.sum((true_y == 0) & (pred_y == 1))
+    FN = np.sum((true_y == 1) & (pred_y == 0))
+
+    return TP, TN, FP, FN
 
 
 weight1 = 0
@@ -94,18 +103,31 @@ training_predicted_values = predict_function(train_x1, train_x2, weight1, weight
 training_BCE = binary_cross_entropy(train_x1, train_true_y, training_predicted_values)
 training_predicted_y = (training_predicted_values > 0.5).astype(int)
 
+maj_baseline = np.mean(train_true_y)
+baseline_array = np.repeat([1], VALIDATION_DATA_SIZE)
+
+if maj_baseline < 0.50:
+    baseline_array = np.repeat([0], VALIDATION_DATA_SIZE)
+    maj_baseline = 1 - maj_baseline
+
 accuracy = calculate_accuracy(train_true_y, training_predicted_y)
+
 print(f"BCE(Training Data): {training_BCE}")
 print(f"Accuracy(Training): {accuracy:.2%}")
+print(f"Accuracy(Baseline): {maj_baseline:.2%}\n")
 
 # Validation Accuracy
 validation_predicted_values = predict_function(validate_x1, validate_x2, weight1, weight2, bias) # For greater accuracy
 validation_BCE = binary_cross_entropy(validate_x1, validate_true_y, validation_predicted_values)
 validation_predicted_y = (validation_predicted_values > 0.5).astype(int)
 
+maj_baseline = calculate_accuracy(baseline_array, validate_true_y)
+
 accuracy = calculate_accuracy(validate_true_y, validation_predicted_y)
+
 print(f"BCE(Validation Data): {validation_BCE}")
 print(f"Accuracy(Validation): {accuracy:.2%}")
+print(f"Accuracy(Baseline): {maj_baseline:.2%}\n")
 
 # # Test Accuracy
 # test_x1 = x1[80:100]
@@ -118,3 +140,6 @@ print(f"Accuracy(Validation): {accuracy:.2%}")
 
 # accuracy = calculate_accuracy(true_test_y, predict_test_y)
 # print(f"Accuracy(Test): {accuracy:.2%}")
+
+TP, TN, FP, FN = confusion_matrix(validate_true_y, baseline_array)
+print(TP, TN, FP, FN)
