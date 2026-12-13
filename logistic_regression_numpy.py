@@ -21,6 +21,7 @@ def binary_cross_entropy(x_values, y_labels, pred_probability):
 
     return loss
 
+
 def gradient_descent(x1, x2, y_labels, pred_probability):
 
     n = len(x1)
@@ -32,6 +33,7 @@ def gradient_descent(x1, x2, y_labels, pred_probability):
     grad_b = (1 / n) * np.sum(pred_probability - y_labels)
 
     return grad_w1, grad_w2, grad_b
+
 
 def calculate_accuracy(true_y, predicted_y): 
 
@@ -48,28 +50,34 @@ bias = 0
 
 np.random.seed(51)
 
-x1 = np.random.randint(1, 11, size= 110)
-x2 = np.random.randint(1, 11, size= 110)
-mask = ~((x1 == 1) & (x2 == 5) | (x1 == 5) & (x2 == 2))
+x1 = np.repeat([1,2,3,4,5,6,7,8,9,10], 10)
+x2 = np.tile([1,2,3,4,5,6,7,8,9,10], 10)
 
-x1 = x1[mask]
-x2 = x2[mask]
-
-x1 = x1[:100]
-x2 = x2[:100]
+indices = np.random.permutation(100)
+x1 = x1[indices]
+x2 = x2[indices]
 
 true_y = (x1 + x2 > 6).astype(int)
+
+train_x1 = x1[:60]
+train_x2 = x2[:60]
+train_true_y = true_y[:60]
+
+validate_x1 = x1[60:80]
+validate_x2 = x2[60:80]
+validate_true_y = true_y[60:80]
+
 
 iterations = 0
 while iterations < MAX_ITERATIONS:
 
     iterations += 1
 
-    predicted_values = predict_function(x1, x2, weight1, weight2, bias)
+    predicted_values = predict_function(train_x1, train_x2, weight1, weight2, bias)
 
-    BCE = binary_cross_entropy(x1, true_y, predicted_values)
+    BCE = binary_cross_entropy(train_x1, train_true_y, predicted_values)
 
-    grad_w1, grad_w2, grad_b = gradient_descent(x1, x2, true_y, predicted_values)
+    grad_w1, grad_w2, grad_b = gradient_descent(train_x1, train_x2, train_true_y, predicted_values)
 
     weight1 = weight1 - grad_w1 * LEARNING_RATE
     weight2 = weight2 - grad_w2 * LEARNING_RATE
@@ -79,11 +87,12 @@ while iterations < MAX_ITERATIONS:
         print(f"weight 1: {weight1}, weight 2: {weight2}, bias: {bias}, BCE: {BCE}")
 
 predicted_y = (predicted_values > 0.5).astype(int)
-accuracy = calculate_accuracy(true_y, predicted_y)
+accuracy = calculate_accuracy(train_true_y, predicted_y)
 print(f"Accuracy: {accuracy:.2%}")
 
-test_x1 = np.array([1, 5])
-test_x2 = np.array([5, 2])
+test_x1 = x1[80:100]
+test_x2 = x2[80:100]
+test_true_y = true_y[80:100]
 
 testing = predict_function(test_x1, test_x2, weight1, weight2, bias)
 
