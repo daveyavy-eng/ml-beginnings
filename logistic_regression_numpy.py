@@ -52,6 +52,25 @@ def confusion_matrix(true_y, pred_y):
 
     return TP, TN, FP, FN
 
+def classification_metrics(TP, TN, FP, FN):
+
+    if TP + FP == 0:
+        precision = 0
+    else:
+        precision = TP / (TP + FP)
+
+    if TP + FN == 0:
+        recall = 0
+    else:
+        recall = TP / (TP + FN)
+        
+    if TN + FP == 0:
+        specificity = 0
+    else:
+        specificity = TN / (TN + FP)
+
+    return precision, recall, specificity
+
 
 weight1 = 0
 weight2 = 0
