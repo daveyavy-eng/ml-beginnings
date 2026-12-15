@@ -63,7 +63,7 @@ def classification_metrics(TP, TN, FP, FN):
         recall = 0
     else:
         recall = TP / (TP + FN)
-        
+
     if TN + FP == 0:
         specificity = 0
     else:
@@ -138,15 +138,28 @@ print(f"Accuracy(Baseline): {maj_baseline:.2%}\n")
 # Validation Accuracy
 validation_predicted_values = predict_function(validate_x1, validate_x2, weight1, weight2, bias) # For greater accuracy
 validation_BCE = binary_cross_entropy(validate_x1, validate_true_y, validation_predicted_values)
-validation_predicted_y = (validation_predicted_values > 0.5).astype(int)
 
-maj_baseline = calculate_accuracy(baseline_array, validate_true_y)
+threshold = [0.95, 0.99, 0.999]
+for i in range(len(threshold)):
 
-accuracy = calculate_accuracy(validate_true_y, validation_predicted_y)
+    print(f"Validation #{i + 1}\nThreshold: {threshold[i]}")
+    
+    validation_predicted_y = (validation_predicted_values > threshold[i]).astype(int)
 
-print(f"BCE(Validation Data): {validation_BCE}")
-print(f"Accuracy(Validation): {accuracy:.2%}")
-print(f"Accuracy(Baseline): {maj_baseline:.2%}\n")
+    maj_baseline = calculate_accuracy(baseline_array, validate_true_y)
+
+    accuracy = calculate_accuracy(validate_true_y, validation_predicted_y)
+
+    print(f"BCE(Validation Data): {validation_BCE}")
+    print(f"Accuracy(Validation): {accuracy:.2%}")
+    print(f"Accuracy(Baseline): {maj_baseline:.2%}")
+
+    TP, TN, FP, FN = confusion_matrix(validate_true_y, validation_predicted_y)
+    print(f"True Positive: {TP}, True Negative: {TN}, False Positive: {FP}, False Negative: {FN}")
+
+    precision, recall, specificity = classification_metrics(TP, TN, FP, FN)
+    print(f"Precision: {precision}, Recall: {recall}, Specificity: {specificity}\n")
+
 
 # # Test Accuracy
 # test_x1 = x1[80:100]
@@ -159,6 +172,3 @@ print(f"Accuracy(Baseline): {maj_baseline:.2%}\n")
 
 # accuracy = calculate_accuracy(true_test_y, predict_test_y)
 # print(f"Accuracy(Test): {accuracy:.2%}")
-
-TP, TN, FP, FN = confusion_matrix(validate_true_y, baseline_array)
-print(TP, TN, FP, FN)
