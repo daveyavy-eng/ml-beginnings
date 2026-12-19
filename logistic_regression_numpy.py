@@ -172,3 +172,7 @@ for i in range(len(threshold)):
 
 # accuracy = calculate_accuracy(true_test_y, predict_test_y)
 # print(f"Accuracy(Test): {accuracy:.2%}")
+
+x_train = np.column_stack((train_x1, train_x2))
+x_validate = np.column_stack((validate_x1, validate_x2))
+
