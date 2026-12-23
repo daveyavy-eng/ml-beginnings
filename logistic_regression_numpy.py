@@ -81,9 +81,9 @@ def classification_metrics(TP, TN, FP, FN):
     return precision, recall, specificity
 
 
-weight1 = 0.2
-weight2 = 0.6
-bias = 0.1
+weight1 = 0
+weight2 = 0
+bias = 0
 
 np.random.seed(51)
 
