@@ -1,17 +1,14 @@
 import numpy as np
 
 
-def forward_propagation(x1, x2, w1, w2, b1, b2, v1, v2, c):
+def forward_propagation(W, X, B, V, C):
 
-    z1 = (w1[0] * x1) + (w1[1] * x2) + b1
-    h1 = np.tanh(z1) 
+    z = W @ X + B
+    h = np.tanh(z)
 
-    z2 = (w2[0] * x1) + (w2[1] * x2) + b2
-    h2 = np.tanh(z2)
+    z3 = V @ h + C
 
-    z3 = (v1 * h1) + (v2 * h2) + c
-
-    return h1, h2, z3
+    return h, z3
 
 
 def predict_function(prediction):
@@ -23,20 +20,23 @@ def predict_function(prediction):
 
 x1 = 1
 x2 = 0
+x = np.array([x1, x2])
 
 w1 = np.array([2, -1])
 w2 = np.array([-1, 2])
+w = np.vstack((w1, w2))
 
 b1 = -1
 b2 = 0
+b = np.array([b1, b2]) 
 
 v1 = 2
 v2 = -1
+v = np.array([v1, v2])
 c = 0.5
 
-hidden1, hidden2, weighted_sum = forward_propagation(x1, x2, w1, w2, b1, b2, v1, v2, c)
+hidden, weighted_sum = forward_propagation(w, x, b, v, c)
 print(weighted_sum)
-print(hidden1)
-print(hidden2)
+print(hidden)
 prediction = predict_function(weighted_sum)
 print(prediction)
